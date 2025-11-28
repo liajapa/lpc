@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Estudos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 50%, #FFE4E1 100%);
+            min-height: 100vh;
+            color: #333;
+            animation: backgroundPulse 10s ease-in-out infinite;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            animation: headerFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes headerFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        header h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.3);
+            animation: titleShine 2s ease-in-out infinite;
+        }
+
+        @keyframes titleShine {
+            0%, 100% { text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.3); }
+            50% { text-shadow: 2px 2px 20px rgba(255, 182, 193, 0.8); }
+        }
+
+        header p {
+            font-size: 1.2em;
+        }
+
+        header::before {
+            content: "🎀";
+            font-size: 3em;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        nav {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { 
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.5);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 100%);
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.6);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .page {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h2 {
+            color: #FF69B4;
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-family: 'Pacifico', cursive;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h3 {
+            color: #FF1493;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .rotina-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .periodo {
+            background: #FFF0F5;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FFB6C1;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInScale 0.5s ease-out backwards;
+        }
+
+        .periodo:nth-child(1) { animation-delay: 0.1s; }
+        .periodo:nth-child(2) { animation-delay: 0.2s; }
+        .periodo:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .periodo:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.4);
+        }
+
+        .periodo h4 {
+            color: #FF69B4;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin: 5px 0;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #FFB6C1;
+            box-shadow: 0 0 15px rgba(255, 182, 193, 0.4);
+            transform: scale(1.02);
+        }
+
+        .checklist-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dia-checklist {
+            background: #FFF0F5;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #FFB6C1;
+            transition: all 0.3s ease;
+            animation: popIn 0.5s ease-out backwards;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotate(-5deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .dia-checklist:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 182, 193, 0.3);
+        }
+
+        .dia-checklist h4 {
+            color: #FF69B4;
+            margin-bottom: 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            margin: 8px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .add-task {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .add-task input {
+            flex: 1;
+        }
+
+        button {
+            background: #FFB6C1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            background: #FF69B4;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .timer-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .timer-display {
+            font-size: 5em;
+            color: #FF69B4;
+            font-weight: bold;
+            font-family: 'Quicksand', sans-serif;
+            margin: 30px 0;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.3);
+            animation: timerGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes timerGlow {
+            0%, 100% { 
+                text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 30px rgba(255, 105, 180, 0.6);
+                transform: scale(1.05);
+            }
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .timer-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+        }
+
+        .timer-mode {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .dica {
+            background: #FFF0F5;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #FFB6C1;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.2);
+            transition: all 0.3s ease;
+            animation: slideInUp 0.5s ease-out backwards;
+        }
+
+        .dica:nth-child(odd) { animation-delay: 0.1s; }
+        .dica:nth-child(even) { animation-delay: 0.2s; }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dica:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(255, 182, 193, 0.4);
+            border-left-width: 8px;
+        }
+
+        .dica h4 {
+            color: #FF69B4;
+            margin-bottom: 10px;
+        }
+
+        .meta-item {
+            background: #FFF0F5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #FFB6C1;
+            transition: all 0.3s ease;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .meta-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #FFE4E1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 100%);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+            animation: progressShine 2s ease-in-out infinite;
+        }
+
+        @keyframes progressShine {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            padding: 5px 15px;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        /* Decorações Hello Kitty */
+        .page::before {
+            content: "🎀";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 2em;
+            opacity: 0.3;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        nav {
+            position: relative;
+        }
+
+        nav::after {
+            content: "🎀✨";
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            font-size: 1.5em;
+            animation: twinkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .task-item input[type="checkbox"]:checked {
+            accent-color: #FF69B4;
+        }
+
+        input[type="range"] {
+            accent-color: #FF69B4;
+        }
+
+        /* Hello Kitty Dancing */
+        .hello-kitty-dance {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 120px;
+            z-index: 1000;
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .hello-kitty-dance:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .hello-kitty-dance img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(255, 105, 180, 0.4));
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hello-kitty-dance {
+                width: 80px;
+                height: 80px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎀 Organizador de Estudos 🎀</h1>
+            <p>Organize seus estudos de forma eficiente! ✨</p>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="showPage('rotina')">📅 Rotina</button>
+            <button class="nav-btn" onclick="showPage('checklist')">✅ Checklist Semanal</button>
+            <button class="nav-btn" onclick="showPage('timer')">⏱️ Timer Pomodoro</button>
+            <button class="nav-btn" onclick="showPage('metas')">🎯 Metas</button>
+            <button class="nav-btn" onclick="showPage('dicas')">💡 Dicas de Estudo</button>
+        </nav>
+
+        <div id="rotina" class="page active">
+            <h2>📅 Minha Rotina de Estudos</h2>
+            <div class="rotina-grid">
+                <div class="periodo">
+                    <h4>🌅 Manhã (6h - 12h)</h4>
+                    <textarea id="manha" rows="5" placeholder="Ex: 7h - Matemática&#10;9h - Física"></textarea>
+                </div>
+                <div class="periodo">
+                    <h4>☀️ Tarde (12h - 18h)</h4>
+                    <textarea id="tarde" rows="5" placeholder="Ex: 14h - Português&#10;16h - História"></textarea>
+                </div>
+                <div class="periodo">
+                    <h4>🌙 Noite (18h - 22h)</h4>
+                    <textarea id="noite" rows="5" placeholder="Ex: 19h - Revisão&#10;21h - Inglês"></textarea>
+                </div>
+            </div>
+            <button onclick="salvarRotina()" style="margin-top: 20px;">💾 Salvar Rotina</button>
+        </div>
+
+        <div id="checklist" class="page">
+            <h2>✅ Checklist Semanal</h2>
+            <div class="checklist-container" id="checklistContainer"></div>
+        </div>
+
+        <div id="timer" class="page">
+            <h2>⏱️ Timer Pomodoro</h2>
+            <div class="timer-container">
+                <div class="timer-mode">
+                    <button class="nav-btn active" onclick="setMode('pomodoro')">🍅 Pomodoro (25min)</button>
+                    <button class="nav-btn" onclick="setMode('short')">☕ Pausa Curta (5min)</button>
+                    <button class="nav-btn" onclick="setMode('long')">🌴 Pausa Longa (15min)</button>
+                </div>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn" onclick="startTimer()">▶️ Iniciar</button>
+                    <button class="timer-btn" onclick="pauseTimer()">⏸️ Pausar</button>
+                    <button class="timer-btn" onclick="resetTimer()">🔄 Reiniciar</button>
+                </div>
+                <p style="margin-top: 20px; color: #666;">Pomodoros completados hoje: <span id="pomodoroCount">0</span> 🍅</p>
+            </div>
+        </div>
+
+        <div id="metas" class="page">
+            <h2>🎯 Minhas Metas</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="novaMeta" placeholder="Digite sua meta...">
+                <button onclick="adicionarMeta()">➕ Adicionar Meta</button>
+            </div>
+            <div id="metasContainer"></div>
+        </div>
+
+        <div id="dicas" class="page">
+            <h2>💡 Dicas de Estudo Eficiente</h2>
+            
+            <div class="dica">
+                <h4>🧠 1. Técnica Pomodoro</h4>
+                <p>Estude por 25 minutos e faça pausas de 5 minutos. A cada 4 pomodoros, faça uma pausa maior de 15-30 minutos. Isso mantém sua mente fresca e focada!</p>
+            </div>
+
+            <div class="dica">
+                <h4>📝 2. Resumos e Mapas Mentais</h4>
+                <p>Crie resumos com suas próprias palavras e mapas mentais. Isso ajuda a fixar o conteúdo e facilita revisões futuras.</p>
+            </div>
+
+            <div class="dica">
+                <h4>🔁 3. Revisão Espaçada</h4>
+                <p>Revise o conteúdo em intervalos crescentes: após 1 dia, 3 dias, 7 dias, 15 dias e 30 dias. Isso fortalece a memória de longo prazo!</p>
+            </div>
+
+            <div class="dica">
+                <h4>🎯 4. Estude em um Lugar Específico</h4>
+                <p>Tenha um local dedicado aos estudos, bem iluminado e organizado. Isso cria um ambiente propício à concentração.</p>
+            </div>
+
+            <div class="dica">
+                <h4>📱 5. Elimine Distrações</h4>
+                <p>Desligue notificações do celular, use apps bloqueadores se necessário. Mantenha apenas o material necessário por perto.</p>
+            </div>
+
+            <div class="dica">
+                <h4>💤 6. Durma Bem</h4>
+                <p>O sono é essencial para a consolidação da memória. Tente dormir 7-8 horas por noite e evite estudar de madrugada.</p>
+            </div>
+
+            <div class="dica">
+                <h4>🤝 7. Ensine Alguém</h4>
+                <p>Explicar o conteúdo para outra pessoa é uma das melhores formas de testar seu conhecimento e identificar lacunas.</p>
+            </div>
+
+            <div class="dica">
+                <h4>🎵 8. Música Ambiente (Opcional)</h4>
+                <p>Algumas pessoas estudam melhor com música instrumental ou sons ambientes. Teste e veja o que funciona para você!</p>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="hello-kitty-dance">
+        <img src="Hello Kitty Gif.gif" alt="Hello Kitty Dancing" onerror="this.src='https://i.pinimg.com/originals/99/db/5f/99db5fb4867fdc3d07c3bd175bba4c87.gif'">
+    </div>
+
+    <script>
+  
+        let timerInterval;
+        let timeLeft = 25 * 60;
+        let isRunning = false;
+        let currentMode = 'pomodoro';
+        let pomodoroCount = 0;
+
+        const modes = {
+            pomodoro: 25 * 60,
+            short: 5 * 60,
+            long: 15 * 60
+        };
+
+    
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function salvarRotina() {
+            const rotina = {
+                manha: document.getElementById('manha').value,
+                tarde: document.getElementById('tarde').value,
+                noite: document.getElementById('noite').value
+            };
+            localStorage.setItem('rotina', JSON.stringify(rotina));
+            alert('✅ Rotina salva com sucesso!');
+        }
+
+        function carregarRotina() {
+            const rotina = JSON.parse(localStorage.getItem('rotina') || '{}');
+            if (rotina.manha) document.getElementById('manha').value = rotina.manha;
+            if (rotina.tarde) document.getElementById('tarde').value = rotina.tarde;
+            if (rotina.noite) document.getElementById('noite').value = rotina.noite;
+        }
+
+        function inicializarChecklist() {
+            const dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+            const container = document.getElementById('checklistContainer');
+            const checklist = JSON.parse(localStorage.getItem('checklist') || '{}');
+
+            dias.forEach(dia => {
+                const diaDiv = document.createElement('div');
+                diaDiv.className = 'dia-checklist';
+                diaDiv.innerHTML = `
+                    <h4>${dia}</h4>
+                    <div id="tasks-${dia}"></div>
+                    <div class="add-task">
+                        <input type="text" id="input-${dia}" placeholder="Nova tarefa...">
+                        <button onclick="adicionarTarefa('${dia}')">➕</button>
+                    </div>
+                `;
+                container.appendChild(diaDiv);
+
+                if (checklist[dia]) {
+                    checklist[dia].forEach(task => renderizarTarefa(dia, task));
+                }
+            });
+        }
+
+        function adicionarTarefa(dia) {
+            const input = document.getElementById(`input-${dia}`);
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            const task = { texto, completed: false };
+            const checklist = JSON.parse(localStorage.getItem('checklist') || '{}');
+            if (!checklist[dia]) checklist[dia] = [];
+            checklist[dia].push(task);
+            localStorage.setItem('checklist', JSON.stringify(checklist));
+
+            renderizarTarefa(dia, task);
+            input.value = '';
+        }
+
+        function renderizarTarefa(dia, task) {
+            const container = document.getElementById(`tasks-${dia}`);
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item' + (task.completed ? ' completed' : '');
+            taskDiv.innerHTML = `
+                <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTarefa('${dia}', '${task.texto}')">
+                <span>${task.texto}</span>
+            `;
+            container.appendChild(taskDiv);
+        }
+
+        function toggleTarefa(dia, texto) {
+            const checklist = JSON.parse(localStorage.getItem('checklist') || '{}');
+            const task = checklist[dia].find(t => t.texto === texto);
+            if (task) {
+                task.completed = !task.completed;
+                localStorage.setItem('checklist', JSON.stringify(checklist));
+                location.reload();
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            timeLeft = modes[mode];
+            updateDisplay();
+            pauseTimer();
+            document.querySelectorAll('.timer-mode .nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                if (timeLeft === 0) {
+                    pauseTimer();
+                    if (currentMode === 'pomodoro') {
+                        pomodoroCount++;
+                        document.getElementById('pomodoroCount').textContent = pomodoroCount;
+                    }
+                    alert('⏰ Timer finalizado!');
+                    resetTimer();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = modes[currentMode];
+            updateDisplay();
+        }
+
+        function adicionarMeta() {
+            const input = document.getElementById('novaMeta');
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            const metas = JSON.parse(localStorage.getItem('metas') || '[]');
+            metas.push({ texto, progresso: 0 });
+            localStorage.setItem('metas', JSON.stringify(metas));
+            input.value = '';
+            renderizarMetas();
+        }
+
+        function renderizarMetas() {
+            const container = document.getElementById('metasContainer');
+            const metas = JSON.parse(localStorage.getItem('metas') || '[]');
+            container.innerHTML = '';
+
+            metas.forEach((meta, index) => {
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'meta-item';
+                metaDiv.innerHTML = `
+                    <div style="flex: 1;">
+                        <strong>${meta.texto}</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${meta.progresso}%"></div>
+                        </div>
+                        <input type="range" min="0" max="100" value="${meta.progresso}" 
+                               onchange="atualizarProgresso(${index}, this.value)" style="width: 100%;">
+                    </div>
+                    <button class="delete-btn" onclick="removerMeta(${index})">🗑️</button>
+                `;
+                container.appendChild(metaDiv);
+            });
+        }
+
+        function atualizarProgresso(index, valor) {
+            const metas = JSON.parse(localStorage.getItem('metas') || '[]');
+            metas[index].progresso = parseInt(valor);
+            localStorage.setItem('metas', JSON.stringify(metas));
+            renderizarMetas();
+        }
+
+        function removerMeta(index) {
+            const metas = JSON.parse(localStorage.getItem('metas') || '[]');
+            metas.splice(index, 1);
+            localStorage.setItem('metas', JSON.stringify(metas));
+            renderizarMetas();
+        }
+
+        window.onload = function() {
+            carregarRotina();
+            inicializarChecklist();
+            renderizarMetas();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
